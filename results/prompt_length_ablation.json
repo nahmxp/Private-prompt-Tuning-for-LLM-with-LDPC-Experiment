@@ -1,0 +1,30 @@
+[
+  {
+    "prompt_length": 5,
+    "prompt_params": 3840,
+    "baseline_acc": 0.862,
+    "ldp_acc": 0.844,
+    "acc_drop": 0.018000000000000016
+  },
+  {
+    "prompt_length": 10,
+    "prompt_params": 7680,
+    "baseline_acc": 0.84,
+    "ldp_acc": 0.856,
+    "acc_drop": -0.016000000000000014
+  },
+  {
+    "prompt_length": 20,
+    "prompt_params": 15360,
+    "baseline_acc": 0.854,
+    "ldp_acc": 0.838,
+    "acc_drop": 0.016000000000000014
+  },
+  {
+    "prompt_length": 50,
+    "prompt_params": 38400,
+    "baseline_acc": 0.856,
+    "ldp_acc": 0.834,
+    "acc_drop": 0.02200000000000002
+  }
+]

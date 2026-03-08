@@ -1,0 +1,47 @@
+[
+  {
+    "epsilon": Infinity,
+    "label": "baseline",
+    "val_acc": 0.832,
+    "train_loss_final": 0.37632641941308975,
+    "val_loss_final": 0.37539658695459366,
+    "loss_gap": -0.0009298324584960938,
+    "mia_advantage_proxy": 0
+  },
+  {
+    "epsilon": 5.0,
+    "label": "\u03b5=5.0",
+    "val_acc": 0.792,
+    "train_loss_final": 0.5201747165992856,
+    "val_loss_final": 0.4679708443582058,
+    "loss_gap": -0.05220387224107981,
+    "mia_advantage_proxy": 0
+  },
+  {
+    "epsilon": 2.0,
+    "label": "\u03b5=2.0",
+    "val_acc": 0.796,
+    "train_loss_final": 0.5239802123978734,
+    "val_loss_final": 0.469272892922163,
+    "loss_gap": -0.05470731947571039,
+    "mia_advantage_proxy": 0
+  },
+  {
+    "epsilon": 1.0,
+    "label": "\u03b5=1.0",
+    "val_acc": 0.796,
+    "train_loss_final": 0.525210683234036,
+    "val_loss_final": 0.4697728306055069,
+    "loss_gap": -0.05543785262852907,
+    "mia_advantage_proxy": 0
+  },
+  {
+    "epsilon": 0.5,
+    "label": "\u03b5=0.5",
+    "val_acc": 0.796,
+    "train_loss_final": 0.5258631631731987,
+    "val_loss_final": 0.47008761391043663,
+    "loss_gap": -0.05577554926276207,
+    "mia_advantage_proxy": 0
+  }
+]
