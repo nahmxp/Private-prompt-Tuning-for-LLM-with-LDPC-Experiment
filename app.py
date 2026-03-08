@@ -175,10 +175,10 @@ with tabs[0]:
             fig.add_hline(y=df[df["ε"]==999]["Accuracy"].values[0] if len(df[df["ε"]==999]) else 0.9,
                           line_dash="dash", line_color="red",
                           annotation_text="Baseline (no privacy)")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
             st.dataframe(df[["ε_label", "Accuracy", "F1"]].rename(
-                columns={"ε_label": "ε"}), use_container_width=True)
+                columns={"ε_label": "ε"}), width='stretch')
         else:
             st.info("Empirical results not found. Run `python experiments/run_experiments.py` first.")
 
@@ -191,7 +191,7 @@ with tabs[0]:
                        color="Method", markers=True,
                        title="Theoretical Accuracy Estimate vs ε",
                        log_x=False)
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width='stretch')
 
         if sweep:
             baseline_acc = next(
@@ -230,8 +230,7 @@ with tabs[1]:
     with col1:
         st.subheader("SER Table")
         df_ser = sensitivity_efficiency_table()
-        st.dataframe(df_ser.style.background_gradient(
-            subset=["SER"], cmap="YlOrRd"), use_container_width=True)
+        st.dataframe(df_ser, width='stretch')
 
     with col2:
         st.subheader("SER vs Model Size")
@@ -242,7 +241,7 @@ with tabs[1]:
             text="SER",
         )
         fig_ser.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-        st.plotly_chart(fig_ser, use_container_width=True)
+        st.plotly_chart(fig_ser, width='stretch')
 
     st.subheader("Estimated Accuracy Degradation vs ε")
     df_theo = theoretical_sensitivity_curves()
@@ -251,7 +250,7 @@ with tabs[1]:
         color="Method", markers=True,
         title="Estimated Accuracy Drop Under LDP — Prompt-Tune vs Full Fine-Tune",
     )
-    st.plotly_chart(fig_deg, use_container_width=True)
+    st.plotly_chart(fig_deg, width='stretch')
 
     sa = load_result("sensitivity_analysis")
     if sa:
@@ -265,7 +264,7 @@ with tabs[1]:
                 "Prompt Params": v["prompt_params"],
                 "SER":           round(v["SER"]),
             })
-        st.dataframe(pd.DataFrame(rows), use_container_width=True)
+        st.dataframe(pd.DataFrame(rows), width='stretch')
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -301,7 +300,7 @@ with tabs[2]:
                     "mia_advantage_proxy": "Loss Gap (↓ better privacy)"
                 },
             )
-            st.plotly_chart(fig_mia, use_container_width=True)
+            st.plotly_chart(fig_mia, width='stretch')
 
         with col2:
             fig_mia2 = px.scatter(
@@ -313,12 +312,12 @@ with tabs[2]:
                     "mia_advantage_proxy": "MIA Risk ↓"
                 },
             )
-            st.plotly_chart(fig_mia2, use_container_width=True)
+            st.plotly_chart(fig_mia2, width='stretch')
 
         st.dataframe(df_mia[["label", "val_acc", "train_loss_final",
                               "val_loss_final", "loss_gap",
                               "mia_advantage_proxy"]], 
-                     use_container_width=True)
+                     width='stretch')
     else:
         st.info("MIA results not available yet. Run experiments first.")
         st.markdown("**Expected result schema:**")
@@ -361,7 +360,7 @@ with tabs[3]:
                 title="Accuracy vs Prompt Length",
                 labels={"prompt_length": "k (prompt length)"},
             )
-            st.plotly_chart(fig_abl1, use_container_width=True)
+            st.plotly_chart(fig_abl1, width='stretch')
 
         with col2:
             fig_abl2 = px.bar(
@@ -370,9 +369,9 @@ with tabs[3]:
                 labels={"prompt_length": "k", "acc_drop": "Acc Drop"},
                 color="acc_drop", color_continuous_scale="Reds",
             )
-            st.plotly_chart(fig_abl2, use_container_width=True)
+            st.plotly_chart(fig_abl2, width='stretch')
 
-        st.dataframe(df_abl, use_container_width=True)
+        st.dataframe(df_abl, width='stretch')
     else:
         st.info("Run experiments to see ablation results.")
 
@@ -385,7 +384,7 @@ with tabs[3]:
             title="SER vs Prompt Length (DistilBERT) — lower SER = higher noise burden",
             markers=True,
         )
-        st.plotly_chart(fig_pred, use_container_width=True)
+        st.plotly_chart(fig_pred, width='stretch')
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -424,17 +423,17 @@ with tabs[4]:
         with col1:
             fig_c1 = px.line(df_curves, x="Epoch", y="Val Acc", color="ε",
                              title="Validation Accuracy per Epoch", markers=True)
-            st.plotly_chart(fig_c1, use_container_width=True)
+            st.plotly_chart(fig_c1, width='stretch')
         with col2:
             fig_c2 = px.line(df_curves, x="Epoch", y="Train Loss", color="ε",
                              title="Training Loss per Epoch", markers=True)
-            st.plotly_chart(fig_c2, use_container_width=True)
+            st.plotly_chart(fig_c2, width='stretch')
 
         st.subheader("Training Stability: Val Loss per Epoch")
         fig_c3 = px.line(df_curves, x="Epoch", y="Val Loss", color="ε",
                          title="Validation Loss — Noise Causes Higher Variance at Low ε",
                          markers=True)
-        st.plotly_chart(fig_c3, use_container_width=True)
+        st.plotly_chart(fig_c3, width='stretch')
     else:
         st.info("Training curves available after running experiments.")
 
@@ -509,7 +508,7 @@ with tabs[5]:
     """)
 
     st.subheader("SER Quick Reference")
-    st.dataframe(sensitivity_efficiency_table(), use_container_width=True)
+    st.dataframe(sensitivity_efficiency_table(), width='stretch')
 
 
 # ──────────────────────────────────────────────────────────────────────────────
