@@ -30,6 +30,16 @@ DATASETS = {
         "train_split": "train",
         "val_split":   "test",
     },
+    # Sensitive domain: personal emotional data from tweets.
+    # Used to evaluate LDP utility/privacy trade-off on sensitive text.
+    "emotion": {
+        "hf_name":    ("dair-ai/emotion", None),
+        "text_col":   "text",
+        "label_col":  "label",
+        "num_classes": 6,
+        "train_split": "train",
+        "val_split":   "validation",
+    },
 }
 
 

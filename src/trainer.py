@@ -28,7 +28,7 @@ from typing import Optional, List
 from src.model import SoftPromptModel
 from src.ldp_mechanism import (
     LDPConfig, GaussianMechanismLDP, LaplaceMechanism,
-    clip_gradient, PrivacyBudgetTracker
+    clip_gradient, PrivacyBudgetTracker, PerClientBudgetTracker
 )
 
 
@@ -107,14 +107,19 @@ def train_one_epoch(
         loss = out["loss"]
         loss.backward()
 
-        # ── Apply LDP to the soft prompt gradient ─────────────────────────
+        # ── Apply LDP to ALL trainable parameter gradients ─────────────────
+        # Privacy consistency: noising only the prompt but not the classifier
+        # leaks information via the classifier's clean gradients.  We clip
+        # and noise every parameter that requires grad (prompt + classifier).
         if mechanism is not None:
-            prompt_grad = model.get_prompt_gradient()
-            if prompt_grad is not None:
-                clipped_grad, raw_norm = clip_gradient(prompt_grad, ldp_config.clip_norm)
-                grad_norms.append(raw_norm)
-                noisy_grad = mechanism.add_noise(clipped_grad)
-                model.set_prompt_gradient(noisy_grad)
+            batch_norm = 0.0
+            for param in model.parameters():
+                if param.requires_grad and param.grad is not None:
+                    clipped, raw_norm = clip_gradient(
+                        param.grad, ldp_config.clip_norm)
+                    batch_norm += raw_norm
+                    param.grad.copy_(mechanism.add_noise(clipped))
+            grad_norms.append(batch_norm)
         else:
             # Vanilla clipping (no noise) for baseline
             nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
@@ -148,6 +153,7 @@ def run_experiment(
     seed:          int = 42,
     train_size:    int = 2000,
     val_size:      int = 500,
+    checkpoint_dir: Optional[str] = None,
 ) -> dict:
     """
     Full experiment: train + evaluate + return all metrics.
@@ -184,7 +190,11 @@ def run_experiment(
             clip_norm = clip_norm,
             mechanism = ldp_mechanism,
         )
-        budget_trk = PrivacyBudgetTracker(ldp_epsilon, ldp_delta)
+        # PerClientBudgetTracker: each client owns an independent budget
+        # (n_clients=1 for our single-node experiments; extend for federated).
+        # Uses RDP accounting by default — tighter than advanced composition.
+        budget_trk = PerClientBudgetTracker(
+            ldp_epsilon, ldp_delta, n_clients=1, use_rdp=True)
 
     # ── Optimizer (only trainable params) ─────────────────────────────────
     optimizer = AdamW(
@@ -219,6 +229,23 @@ def run_experiment(
 
     duration = time.time() - t_start
     best_val = max(epoch_logs, key=lambda x: x["val_accuracy"])
+
+    # ── Optional checkpoint save ───────────────────────────────────────────
+    if checkpoint_dir is not None:
+        import os
+        os.makedirs(checkpoint_dir, exist_ok=True)
+        ckpt_name = (
+            f"{model_name.replace('/', '_')}"
+            f"_eps{ldp_epsilon or 'inf'}_seed{seed}.pt"
+        )
+        torch.save(
+            {
+                "model_state": model.state_dict(),
+                "epoch_logs":  epoch_logs,
+                "config":      {"ldp_epsilon": ldp_epsilon, "seed": seed},
+            },
+            os.path.join(checkpoint_dir, ckpt_name),
+        )
 
     return {
         "config": {
